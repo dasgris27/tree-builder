@@ -1,49 +1,100 @@
 import {useState} from "react";
 import "./App.css";
-import {type TreeElement, createTreeElement} from "./types/Elements";
+import {createTreeElement} from "./types/Elements";
 import TreeVisual from "./components/TreeVisual";
 import TreeEditor from "./components/TreeEditor";
 
 export default function App() {
-    const [numRecursions, setNumRecursions] = useState(5);
-    const [rootElt, setRootElt] = useState<TreeElement>(
-        createTreeElement({
-            type: "group",
-            groupData: {
-                eltsPicked: "linear",
-                eltsMin: 2,
-                eltsMax: 3,
-                eltPool: [
-                    createTreeElement({
-                        type: "branch",
-                        branchData: {
-                            scale: 0.68,
-                            angle: -33
-                        }
-                    }),
-                    createTreeElement({
-                        type: "branch",
-                        branchData: {
-                            scale: 0.71,
-                            angle: 5
-                        }
-                    }),
-                    createTreeElement({
-                        type: "branch",
-                        branchData: {
-                            scale: 0.64,
-                            angle: 39
-                        }
-                    })
-                ]
-            }
-        })
-    );
+    const [visualOpen, setVisualOpen] = useState(false);
+    const [visualData, setVisualData] = useState<
+        | {
+              error: string;
+          }
+        | {
+              paths: {
+                  startPos: number[];
+                  endPos: number[];
+                  scale: number;
+                  recursionLevel: number;
+              }[];
+              minPathX: number;
+              maxPathX: number;
+              minPathY: number;
+              maxPathY: number;
+              numRecursions: number;
+          }
+    >({
+        paths: [],
+        minPathX: 0,
+        maxPathX: 0,
+        minPathY: 0,
+        maxPathY: 0,
+        numRecursions: 0
+    });
 
     return (
-        <div className="w-full h-full flex">
-            <TreeEditor displayedRootElt={rootElt} setDisplayedRootElt={setRootElt} displayedNumRecursions={numRecursions} setDisplayedNumRecursions={setNumRecursions} />
-            <TreeVisual rootElt={rootElt} numRecursions={numRecursions} />
+        <div className="w-full h-full max-h-full flex flex-col">
+            <div className="w-full h-8 flex md:hidden bg-base-50 dark:bg-base-950 z-10">
+                <button
+                    className={`w-1/2 h-full cursor-pointer border-b-2 ${!visualOpen ? "bg-base-200 dark:bg-base-800 border-b-accent-500 dark:border-b-accent-900" : "hover:bg-base-100 dark:hover:bg-base-900 border-b-transparent"}`}
+                    onClick={() => setVisualOpen(false)}
+                >
+                    Editor
+                </button>
+                <button
+                    className={`w-1/2 h-full cursor-pointer border-b-2 ${visualOpen ? "bg-base-200 dark:bg-base-800 border-b-accent-500 dark:border-b-accent-900" : "hover:bg-base-100 dark:hover:bg-base-900 border-b-transparent"}`}
+                    onClick={() => setVisualOpen(true)}
+                >
+                    Visual
+                </button>
+            </div>
+            <div className="w-full flex grow max-h-[calc(100%-2rem)] md:max-h-full">
+                <div
+                    className={`w-full h-full md:w-1/2 ${visualOpen ? "hidden" : "flex"} md:flex`}
+                >
+                    <TreeEditor
+                        initialRootElt={createTreeElement({
+                            type: "group",
+                            groupData: {
+                                eltsPicked: "linear",
+                                eltsMin: 2,
+                                eltsMax: 3,
+                                eltPool: [
+                                    createTreeElement({
+                                        type: "branch",
+                                        branchData: {
+                                            scale: 0.68,
+                                            angle: -33
+                                        }
+                                    }),
+                                    createTreeElement({
+                                        type: "branch",
+                                        branchData: {
+                                            scale: 0.71,
+                                            angle: 5
+                                        }
+                                    }),
+                                    createTreeElement({
+                                        type: "branch",
+                                        branchData: {
+                                            scale: 0.64,
+                                            angle: 39
+                                        }
+                                    })
+                                ]
+                            }
+                        })}
+                        initialNumRecursions={5}
+                        setVisualData={setVisualData}
+                        setVisualOpen={setVisualOpen}
+                    />
+                </div>
+                <div
+                    className={`w-full h-full md:w-1/2 ${visualOpen ? "flex" : "hidden"} md:flex`}
+                >
+                    <TreeVisual data={visualData} />
+                </div>
+            </div>
         </div>
     );
 

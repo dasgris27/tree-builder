@@ -3,22 +3,44 @@ import type {TreeElement} from "../types/Elements";
 import ElementTree from "./ElementTree";
 import {ArrowRight} from "lucide-react";
 import InfoTooltip from "./InfoTooltip";
+import treeVisualInfo from "../utils/TreeVisualInfo";
 
 export default function TreeEditor({
-    displayedRootElt,
-    setDisplayedRootElt,
-    displayedNumRecursions,
-    setDisplayedNumRecursions
+    initialRootElt,
+    initialNumRecursions,
+    setVisualData,
+    setVisualOpen
 }: {
-    displayedRootElt: TreeElement;
-    setDisplayedRootElt: Dispatch<SetStateAction<TreeElement>>;
-    displayedNumRecursions: number;
-    setDisplayedNumRecursions: Dispatch<SetStateAction<number>>;
+    initialRootElt: TreeElement;
+    initialNumRecursions: number;
+    setVisualData: Dispatch<
+        SetStateAction<
+            | {
+                  error: string;
+              }
+            | {
+                  paths: {
+                      startPos: number[];
+                      endPos: number[];
+                      scale: number;
+                      recursionLevel: number;
+                  }[];
+                  minPathX: number;
+                  maxPathX: number;
+                  minPathY: number;
+                  maxPathY: number;
+                  numRecursions: number;
+              }
+        >
+    >;
+    setVisualOpen: Dispatch<SetStateAction<boolean>>;
 }) {
-    const [rootElt, setRootElt] = useState(displayedRootElt);
-    const [numRecursions, setNumRecursions] = useState(displayedNumRecursions);
+    const [rootElt, setRootElt] = useState(initialRootElt);
+    const [numRecursions, setNumRecursions] = useState(initialNumRecursions);
     return (
-        <div className="w-1/2 bg-base-100 dark:bg-base-900 py-2 flex flex-col gap-2 border-r border-base-200 dark:border-base-800 overflow-auto max-h-full">
+        <div
+            className={`w-full flex bg-base-100 dark:bg-base-900 py-2 flex-col gap-2 border-r border-base-200 dark:border-base-800 overflow-auto max-h-full`}
+        >
             <div className="text-sm text-center bg-base-200 dark:bg-base-800 py-1">
                 RECURSIVE SUB-ELEMENTS
             </div>
@@ -48,8 +70,8 @@ export default function TreeEditor({
                 <button
                     className="bg-accent-500 dark:bg-accent-900 p-1 rounded-md cursor-pointer text-white flex justify-center gap-1 mt-8"
                     onClick={() => {
-                        setDisplayedRootElt(() => structuredClone(rootElt));
-                        setDisplayedNumRecursions(numRecursions);
+                        setVisualData(treeVisualInfo(rootElt, numRecursions));
+                        setVisualOpen(true);
                     }}
                 >
                     Build Tree
